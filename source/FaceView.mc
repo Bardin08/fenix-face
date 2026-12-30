@@ -21,8 +21,9 @@ class FaceView extends WatchUi.WatchFace {
     private const BATTERY_Y = 418;
     private const LABEL_GAP = 7;
 
-    // Always-on time steps through these offsets, one per minute, so no pixel stays lit.
-    private const SHIFTS = [[0, 0], [8, 6], [-8, 12], [8, -6], [-8, -12], [0, 18]] as Array<Array<Number>>;
+    // Always-on time moves to the next offset each minute. The steps are wider than a digit stroke,
+    // so no pixel stays lit for more than two minutes.
+    private const SHIFTS = [[-20, -50], [20, 50], [-20, 50], [20, -50]] as Array<Array<Number>>;
 
     private var _metrics as Metrics;
     private var _time as FontResource;

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Builds the face with strict type checks and runs the unit tests in the Connect IQ simulator.
+set -euo pipefail
+
+readonly DEVICE=fenix847mm
+readonly SIMULATOR_PORT=1234
+readonly SIMULATOR_WAIT_SECONDS=30
+readonly TEST_TIMEOUT_SECONDS=60
+readonly KEY="${GARMIN_DEVELOPER_KEY:-$HOME/.garmin/developer_key.der}"
+
+cd "$(dirname "$0")"
+SDK="$(cat "$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg")"
+SDK="${SDK%/}"
+mkdir -p bin
+
+die() { printf 'verify: %s\n' "$1" >&2; exit 1; }
+[ -f "$KEY" ] || die "no developer key at $KEY"
+
+build() {  # build <output> [extra monkeyc flags]
+  local output="$1" log; shift
+  log="$("$SDK/bin/monkeyc" -w -l 3 -d "$DEVICE" -f monkey.jungle -o "$output" -y "$KEY" "$@" 2>&1)" \
+    || die "build failed: $log"
+  if grep -q '^WARNING' <<<"$log"; then die "build has warnings: $log"; fi
+}
+
+build bin/fenix-face.prg -r
+build bin/test.prg -t
+
+nc -z localhost "$SIMULATOR_PORT" 2>/dev/null || open -g "$SDK/bin/ConnectIQ.app"
+for ((i = 0; i < SIMULATOR_WAIT_SECONDS; i++)); do
+  nc -z localhost "$SIMULATOR_PORT" 2>/dev/null && break
+  sleep 1
+done
+
+# monkeydo's exit code does not reflect test results, so the summary line decides.
+results="$(perl -e 'alarm shift; exec @ARGV' "$TEST_TIMEOUT_SECONDS" "$SDK/bin/monkeydo" bin/test.prg "$DEVICE" -t 2>&1 || true)"
+grep -q '^PASSED' <<<"$results" || die "tests failed: $results"
+grep '^PASSED' <<<"$results"

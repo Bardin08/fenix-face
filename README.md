@@ -5,6 +5,8 @@ A monochrome watch face for the Garmin fēnix 8 AMOLED, 47 and 51 mm. It shows t
 <img src="docs/face.png" width="320" alt="The face showing 10:24, heart rate, steps, Body Battery, sleep score, recovery time, calories, temperature and battery">
 
 - Touch and hold a metric to open Garmin's own view of it.
+- When rain or snow is at least 50% likely in the current hour or the next three, the chance appears beside the temperature: `4° RAIN 70%`.
+- The sleep score shows from 04:00 to noon, and stress takes its place for the rest of the day.
 - A metric the watch has no value for shows `--`.
 - Always-on mode shows the time alone in grey and moves it every minute, so no pixel stays lit for more than two minutes. The simulator's 24-hour burn-in test passes with a peak luminance of 3.28%.
 

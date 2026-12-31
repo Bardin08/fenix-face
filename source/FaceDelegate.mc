@@ -1,5 +1,6 @@
 import Toybox.Complications;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 class FaceDelegate extends WatchUi.WatchFaceDelegate {
@@ -10,7 +11,7 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     //! Touch and hold on a metric opens Garmin's own view of it.
     function onPress(clickEvent as ClickEvent) as Boolean {
         var point = clickEvent.getCoordinates();
-        var type = Zones.at(point[0], point[1]);
+        var type = Zones.at(point[0], point[1], System.getClockTime().hour);
         if (type == null) {
             return false;
         }

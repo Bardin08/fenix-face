@@ -8,6 +8,6 @@ class FaceApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new FaceView()];
+        return [new FaceView(), new FaceDelegate()];
     }
 }

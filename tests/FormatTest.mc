@@ -46,3 +46,21 @@ function date_weekEdges_usesEnglishNames(logger as Logger) as Boolean {
     Test.assertEqual(Format.date(7, 31), "SAT 31");
     return true;
 }
+
+(:test)
+function status_knownName_isShortened(logger as Logger) as Boolean {
+    Test.assertEqual(Format.status("Productive") as String, "PROD");
+    Test.assertEqual(Format.status("UNPRODUCTIVE") as String, "UNPROD");
+    Test.assertEqual(Format.status("Maintaining") as String, "MAINT");
+    Test.assertEqual(Format.status("Recovery") as String, "RECOV");
+    return true;
+}
+
+(:test)
+function status_unknownName_isNull(logger as Logger) as Boolean {
+    Test.assert(Format.status(null) == null);
+    Test.assert(Format.status("") == null);
+    Test.assert(Format.status("No Status") == null);
+    Test.assert(Format.status("Формування") == null);
+    return true;
+}

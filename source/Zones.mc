@@ -9,12 +9,22 @@ module Zones {
     const BOTTOM_ROW_START = 344;
     const BATTERY_START = 390;
 
+    const SLEEP_FROM_HOUR = 4;
+    const STRESS_FROM_HOUR = 12;
+
     const HALF_X = 228;
     const STEPS_START_X = 156;
     const BODY_START_X = 299;
 
+    //! The metric at the left of the top row at this hour of the day.
+    function topLeft(hour as Number) as Complications.Type {
+        return hour >= SLEEP_FROM_HOUR && hour < STRESS_FROM_HOUR
+            ? Complications.COMPLICATION_TYPE_SLEEP_SCORE
+            : Complications.COMPLICATION_TYPE_STRESS;
+    }
+
     //! Null for the date and the time, which open nothing.
-    function at(x as Number, y as Number) as Complications.Type? {
+    function at(x as Number, y as Number, hour as Number) as Complications.Type? {
         if (y >= BATTERY_START) {
             return Complications.COMPLICATION_TYPE_BATTERY;
         }
@@ -28,7 +38,7 @@ module Zones {
             return x < BODY_START_X ? Complications.COMPLICATION_TYPE_STEPS : Complications.COMPLICATION_TYPE_BODY_BATTERY;
         }
         if (y >= TOP_ROW_START && y < TIME_START) {
-            return x < HALF_X ? Complications.COMPLICATION_TYPE_SLEEP_SCORE : Complications.COMPLICATION_TYPE_RECOVERY_TIME;
+            return x < HALF_X ? topLeft(hour) : Complications.COMPLICATION_TYPE_RECOVERY_TIME;
         }
         return null;
     }

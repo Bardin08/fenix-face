@@ -8,6 +8,7 @@ class FaceApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new FaceView(), new FaceDelegate()];
+        var metrics = new Metrics();
+        return [new FaceView(metrics), new FaceDelegate(metrics)];
     }
 }

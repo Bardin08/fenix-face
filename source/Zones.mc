@@ -23,8 +23,15 @@ module Zones {
             : Complications.COMPLICATION_TYPE_STRESS;
     }
 
+    //! The metric at the right of the top row: training status once recovery is over.
+    function topRight(recoveryMinutes as Numeric?, trainingStatus as String?) as Complications.Type {
+        return recoveryMinutes != null && recoveryMinutes <= 0 && trainingStatus != null
+            ? Complications.COMPLICATION_TYPE_TRAINING_STATUS
+            : Complications.COMPLICATION_TYPE_RECOVERY_TIME;
+    }
+
     //! Null for the date and the time, which open nothing.
-    function at(x as Number, y as Number, hour as Number) as Complications.Type? {
+    function at(x as Number, y as Number, hour as Number, topRight as Complications.Type) as Complications.Type? {
         if (y >= BATTERY_START) {
             return Complications.COMPLICATION_TYPE_BATTERY;
         }
@@ -38,7 +45,7 @@ module Zones {
             return x < BODY_START_X ? Complications.COMPLICATION_TYPE_STEPS : Complications.COMPLICATION_TYPE_BODY_BATTERY;
         }
         if (y >= TOP_ROW_START && y < TIME_START) {
-            return x < HALF_X ? topLeft(hour) : Complications.COMPLICATION_TYPE_RECOVERY_TIME;
+            return x < HALF_X ? topLeft(hour) : topRight;
         }
         return null;
     }

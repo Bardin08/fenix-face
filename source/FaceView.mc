@@ -33,9 +33,9 @@ class FaceView extends WatchUi.WatchFace {
     private var _quiet as FontResource;
     private var _label as FontResource;
 
-    function initialize() {
+    function initialize(metrics as Metrics) {
         WatchFace.initialize();
-        _metrics = new Metrics();
+        _metrics = metrics;
         _time = WatchUi.loadResource(Rez.Fonts.Time) as FontResource;
         _main = WatchUi.loadResource(Rez.Fonts.Main) as FontResource;
         _quiet = WatchUi.loadResource(Rez.Fonts.Quiet) as FontResource;
@@ -65,8 +65,15 @@ class FaceView extends WatchUi.WatchFace {
 
         var topLeft = Zones.topLeft(clock.hour);
         var topLeftLabel = topLeft == Complications.COMPLICATION_TYPE_SLEEP_SCORE ? "SLEEP" : "STRESS";
+        var status = _metrics.trainingStatus();
+        var showsStatus = status != null && _metrics.topRight() == Complications.COMPLICATION_TYPE_TRAINING_STATUS;
         quietMetric(dc, 152, TOP_ROW_Y, topLeftLabel, Format.number(_metrics.get(topLeft)));
-        quietMetric(dc, 299, TOP_ROW_Y, "RECOV", Format.hours(_metrics.get(Complications.COMPLICATION_TYPE_RECOVERY_TIME)));
+        if (showsStatus) {
+            // Further right than recovery, so that "UNPROD" clears "STRESS 100".
+            quietMetric(dc, 306, TOP_ROW_Y, "TRAIN", status as String);
+        } else {
+            quietMetric(dc, 299, TOP_ROW_Y, "RECOV", Format.hours(_metrics.get(Complications.COMPLICATION_TYPE_RECOVERY_TIME)));
+        }
         var wetHour = _metrics.wetHour();
         // The row moves left to make room for the chance of rain at its widest, "-18° SNOW 100%".
         quietMetric(dc, wetHour == null ? 160 : 140, BOTTOM_ROW_Y, "KCAL", Format.number(_metrics.calories()));

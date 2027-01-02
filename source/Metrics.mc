@@ -12,11 +12,14 @@ class Metrics {
         Complications.COMPLICATION_TYPE_SLEEP_SCORE,
         Complications.COMPLICATION_TYPE_STRESS,
         Complications.COMPLICATION_TYPE_RECOVERY_TIME,
+        Complications.COMPLICATION_TYPE_TRAINING_STATUS,
         Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE,
         Complications.COMPLICATION_TYPE_BATTERY
     ] as Array<Complications.Type>;
 
     private var _values as Dictionary<Complications.Type, Numeric> = {} as Dictionary<Complications.Type, Numeric>;
+
+    private var _trainingStatus as String? = null;
 
     private var _wetHour as Weather.HourlyForecast? = null;
     private var _wetHourMinute as Number = -1;
@@ -30,6 +33,15 @@ class Metrics {
 
     function get(type as Complications.Type) as Numeric? {
         return _values[type];
+    }
+
+    //! Short name, or null when the watch has none or the face does not know it.
+    function trainingStatus() as String? {
+        return _trainingStatus;
+    }
+
+    function topRight() as Complications.Type {
+        return Zones.topRight(get(Complications.COMPLICATION_TYPE_RECOVERY_TIME), _trainingStatus);
     }
 
     function steps() as Number? {
@@ -70,7 +82,9 @@ class Metrics {
         var type = id.getType();
         try {
             var value = Complications.getComplication(id).value;
-            if (value instanceof Number || value instanceof Float) {
+            if (type == Complications.COMPLICATION_TYPE_TRAINING_STATUS) {
+                _trainingStatus = value instanceof String ? Format.status(value) : null;
+            } else if (value instanceof Number || value instanceof Float) {
                 _values[type] = value;
             } else {
                 _values.remove(type);
